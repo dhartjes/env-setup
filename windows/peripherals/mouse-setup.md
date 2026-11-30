@@ -50,7 +50,7 @@ See [Troubleshooting: Trackpad Setup](mouse-setup-troubleshooting.md).
 
 1. Run cmd.exe with Administrator
 1. Run: Dism /online /Get-Drivers /Format:Table
-1. In the list find both of your drivers .inf file. You need to get Published Name (first table) value, e.g. oem11.inf
+1. In the list find both of your drivers .inf file by searching the results for `Apple. You need to get Published Name (first table) value, e.g. oem11.inf
 1. Run for both drivers: pnputil /delete-driver <Published Name> /uninstall /force
 1. Reboot and go through Installation Steps one more time.
 
