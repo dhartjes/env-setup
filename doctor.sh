@@ -134,7 +134,14 @@ fi
 # Configured AI assistants depending on mode
 if [ "$WORK_MODE" = true ]; then
   # Work configuration requires Claude Code
-  check_required_tool "Claude Code" "claude" "mise use --global npm:@anthropic-ai/claude-code"
+  # Native install only: npm/mise copies are tied to one Node version and break in repos that pin another
+  check_required_tool "Claude Code" "claude" "curl -fsSL https://claude.ai/install.sh | bash"
+  CLAUDE_PATH="$(command -v claude 2>/dev/null || true)"
+  if [[ -n "$CLAUDE_PATH" && "$CLAUDE_PATH" != "$HOME/.local/bin/claude" ]]; then
+    echo -e "  [${YELLOW}⚠️ WARN${NC}] Claude Code resolves to $CLAUDE_PATH, not the native install (~/.local/bin/claude)"
+    echo -e "           -> Recommendation: see wsl/claude/claude-troubleshooting.md"
+    (( WARNINGS++ )) || true
+  fi
 else
   # Personal/Home configuration requires Google Antigravity CLI (agy)
   if command -v agy >/dev/null 2>&1; then
@@ -167,7 +174,24 @@ fi
 if command -v gh >/dev/null 2>&1; then
   # gh auth setup-git configures domain-specific helpers (e.g. credential.https://github.com.helper) instead of the top-level credential.helper
   if git config --global --get-regexp "credential\..*helper" 2>/dev/null | grep -q "gh" >/dev/null 2>&1 || git config --global credential.helper 2>/dev/null | grep -q "gh" >/dev/null 2>&1; then
-    echo -e "  [${GREEN}✅ OK${NC}] Git credential helper configured to use GitHub CLI (gh)"
+    # gh auth setup-git writes a versioned path (installs/gh/<version>/...) that breaks after mise upgrade/prune
+    STALE_HELPERS=0
+    while IFS= read -r helper_path; do
+      if [[ -n "$helper_path" && "$helper_path" == /* && ! -x "$helper_path" ]]; then
+        echo -e "  [${RED}❌ BROKEN${NC}] Git credential helper points to a missing gh: $helper_path"
+        (( STALE_HELPERS++ )) || true
+      fi
+    done < <(git config --global --get-regexp "credential\..*helper" 2>/dev/null | sed -n 's/^[^ ]* !\([^ ]*gh\) .*/\1/p')
+    if [ "$STALE_HELPERS" -gt 0 ]; then
+      echo -e "             -> Fix: see wsl/git/git-auth-troubleshooting.md"
+      (( ERRORS++ )) || true
+    elif git config --global --get-regexp "credential\..*helper" 2>/dev/null | grep -q "/installs/gh/"; then
+      echo -e "  [${YELLOW}⚠️ WARN${NC}] Git credential helper uses a versioned gh path that will break on the next 'mise upgrade'"
+      echo -e "           -> Recommendation: point it at the mise shim (see wsl/git/git-auth.md)"
+      (( WARNINGS++ )) || true
+    else
+      echo -e "  [${GREEN}✅ OK${NC}] Git credential helper configured to use GitHub CLI (gh)"
+    fi
   else
     echo -e "  [${YELLOW}⚠️ WARN${NC}] Git credential helper is NOT configured to use GitHub CLI"
     echo -e "           -> Recommendation: run 'gh auth setup-git'"
@@ -274,6 +298,8 @@ check_retired_tool "ASDF Version Manager" "$HOME/.asdf" "Remove ASDF: run 'rm -r
 check_retired_tool "Homebrew (WSL)" "brew" "Remove Homebrew if not needed for work/home: run '/bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)\"'"
 check_retired_tool "wslview / wslu (WSL Utilities)" "wslview" "wslu is unmaintained and deprecated on recent Ubuntu releases: run 'sudo apt purge wslu' and remove 'export BROWSER=wslview' from ~/.bashrc"
 
+check_retired_tool "Claude Code via mise npm backend" "$HOME/.local/share/mise/installs/npm-anthropic-ai-claude-code" "Use the native installer instead: run 'mise unuse --global npm:@anthropic-ai/claude-code' (see wsl/claude/claude-troubleshooting.md)"
+
 # Check SSH Keys (deprecated/removed in favor of gh CLI and HTTPS)
 SSH_KEYS=$(find "$HOME/.ssh" -type f \( -name "id_rsa" -o -name "id_ed25519" -o -name "id_git-*" \) 2>/dev/null || true)
 if [[ -n "$SSH_KEYS" ]]; then
@@ -284,7 +310,7 @@ fi
 
 # In personal mode, Claude Code is retired (use Antigravity instead)
 if [ "$WORK_MODE" = false ]; then
-  check_retired_tool "Claude Code (Work Only)" "claude" "Uninstall Claude Code on Home PC: run 'mise uninstall npm:@anthropic-ai/claude-code'"
+  check_retired_tool "Claude Code (Work Only)" "claude" "Uninstall Claude Code on Home PC: run 'rm -rf ~/.local/bin/claude ~/.local/share/claude'"
 fi
 
 if [ "$RETIRED_FOUND" -eq 0 ]; then

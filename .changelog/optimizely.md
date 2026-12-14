@@ -178,3 +178,7 @@ The repo's git hooks (`.githooks/`, enabled by the `setup-hooks` mise task, whic
 ## 2026-11-09 — `db:down` renamed `db-down`
 
 The drop-database mise task was committed in the client repo as `db-down` (matching its other hyphenated task names), not the `db:down` used in the entries above. `local-edits.md` and `database/ssms-setup.md` now use `db-down`; the earlier entries are left as written.
+
+## 2026-12-14 — `mise/mise-tools.md`: Node pin brought up to date
+
+The client repo's root `mise.toml` now pins `node = "22.23.4"` and `pnpm = "11.11.0"`. The doc still said `22.12.0`. That pin is also what exposed the broken mise-installed Claude Code on WSL (see `.changelog/wsl.md`, same date).

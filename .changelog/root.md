@@ -25,3 +25,8 @@ In `doctor.sh`:
 - Removed the `BROWSER=wslview` requirement and warning from the `~/.bashrc` check.
 - Removed the `GPG_TTY` export check from the work `~/.bashrc` check.
 - Removed the `pass`, `gnome-keyring-daemon.service`, and `credential.credentialstore gpg` checks from the `--work` validation block.
+
+## 2026-12-14 — Claude Code path and doctor checks for the native install and gh helper
+
+- `README.md` and `CLAUDE.md`: Claude Code link updated to `wsl/claude/claude-install.md`. The README's doctor description now notes that Claude Code is checked as a native install and that stale gh helper paths are flagged.
+- `doctor.sh`: in work mode, Claude Code's install hint is now the native installer, with a warning when `claude` resolves anywhere other than `~/.local/bin/claude`. A leftover `npm-anthropic-ai-claude-code` mise install is reported as retired. The personal-mode removal command was updated for the native install. The credential helper check now fails when the helper points to a gh executable that no longer exists, and warns when it points to a versioned `installs/gh/<version>` path rather than the shim. `doctor.ps1` needed no change: it has no Claude Code or gh credential checks, and the Windows side doesn't install either.

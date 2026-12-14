@@ -35,6 +35,8 @@ mise use --global gh@latest
 gh --version
 ```
 
+After `gh auth setup-git`, point Git's credential helper at the mise shim so upgrades don't break it. See [Git Authentication](../git/git-auth.md).
+
 ## Python Package Manager (uv)
 
 ```bash
@@ -66,10 +68,10 @@ agy
 
 ### Option B: Claude Code (OPTIONAL - Work Setup Only)
 
-For corporate work environments, install Claude Code via `mise`'s global npm manager:
+For corporate work environments, install Claude Code with its native installer rather than through mise. An npm-based copy is tied to one Node version and breaks inside repos that pin a different one. See [Claude Code Setup](../claude/claude-install.md) and [Claude Code Troubleshooting](../claude/claude-troubleshooting.md).
 
 ```bash
-mise use --global npm:@anthropic-ai/claude-code
+curl -fsSL https://claude.ai/install.sh | bash
 claude --version
 ```
 

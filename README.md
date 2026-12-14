@@ -50,7 +50,7 @@ organization over controlled chaos, documentation, context, caching, reuse, and 
 1. [Pandoc and Tectonic (WSL)](wsl/pandoc-install.md) — same, for repos opened through Remote - WSL; via mise
 1. [VS Code Extensions](windows/vscode/vscode-extensions.md)
 1. [Google Antigravity](google-antigravity.md) — AI coding assistant in terminal (**RECOMMENDED**: Home only)
-1. [Claude Code](wsl/claude-install.md) — AI coding assistant in VS Code + WSL (**OPTIONAL**: Work only)
+1. [Claude Code](wsl/claude/claude-install.md) — AI coding assistant in VS Code + WSL (**OPTIONAL**: Work only)
 
 ### Database tools (**OPTIONAL**: Work setup only)
 
@@ -94,7 +94,7 @@ organization over controlled chaos, documentation, context, caching, reuse, and 
 
 This repo contains a `doctor.ps1` and a `doctor.sh` script for checking your completed environment for alignment with these setup instructions.
 
-- Active Tool Alignment: Checks for the existence and activation of mise, node, python, nvim, gh, tree-sitter-cli, and claude. If installed but not managed by mise, it suggests migrating them to mise.
+- Active Tool Alignment: Checks for the existence and activation of mise, node, python, nvim, gh, tree-sitter-cli, and claude. If installed but not managed by mise, it suggests migrating them to mise. Claude Code is the exception: it should be the native install, not a mise or npm copy.
 - Retired Tool Detection: Scans the environment for conflicting or deprecated tools and provides exact commands to remove them. This includes checking for:
     - bob (Neovim manager)
     - pyenv (Python manager)
@@ -102,7 +102,7 @@ This repo contains a `doctor.ps1` and a `doctor.sh` script for checking your com
     - nvm & asdf
     - Homebrew (on WSL)
 - Authentication Check: Verifies that your Git global configuration is set to use the modern GitHub CLI (gh) as your
-  credential helper.
+  credential helper, and warns if the helper points to a gh version that no longer exists.
 
 ### Optional Work-Specific Inspection (--work / -Work)
 

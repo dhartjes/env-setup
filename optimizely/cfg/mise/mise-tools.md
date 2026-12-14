@@ -11,7 +11,7 @@ Assumes `mise` itself is already installed — see [Install mise (Windows)](../.
 
 Node is required for building and running **Spire** (the React storefront) — it is **not** needed for the Admin Console; see [Admin Console](../admin-console/admin-console.md).
 
-`mise.toml` pins `node = "22.12.0"` under `[tools]` at the repo root. mise installs and activates that exact version automatically the first time you `cd` into the repo (or open it in VS Code / a terminal that runs mise's shell hook) — no manual `mise use --global node@...` needed for this project.
+`mise.toml` pins `node = "22.23.4"` and `pnpm = "11.11.0"` under `[tools]` at the repo root. mise installs and activates that exact version automatically the first time you `cd` into the repo (or open it in VS Code / a terminal that runs mise's shell hook) — no manual `mise use --global node@...` needed for this project.
 
 ## `mise.toml` tasks reference
 

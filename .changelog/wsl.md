@@ -21,3 +21,13 @@ New `wsl/pandoc-install.md`. When VS Code is connected through Remote - WSL, the
 
 - `wsl/git/git-auth.md`: Removed `wslu`/`wslview`, `pass`, `gnome-keyring`, and `GPG_TTY` dependencies from Option B (GCM). Modern setups configure GCM directly via `git-credential-manager configure`. Updated GitHub CLI OAuth description to mention browser or URL device-code prompts instead of `wslview`.
 - `wsl/claude-install.md`: Removed `wslview` as a prerequisite; Claude Code displays URL and browser prompts natively. Fixed broken link pointing to `mise/mise-install.md`.
+
+## 2026-12-14 — Claude Code moved to the native installer; gh credential helper pointed at the mise shim
+
+Two failures in the Configured Commerce client repo on WSL traced back to these docs:
+
+- `wsl/claude-install.md` **moved** to `wsl/claude/claude-install.md` (now has a troubleshooting companion, so it gets its own folder per the placement rule). The install step changed from `mise use --global npm:@anthropic-ai/claude-code` to the native installer. The mise npm copy had a ~500-byte placeholder `claude.exe` because its postinstall never ran. It was hidden outside the repo by a separate `npm install -g` copy under global Node 26, and exposed inside the repo, whose `mise.toml` pins Node 22.23.4. The native binary doesn't depend on Node. The "Node.js 18+" prerequisite was dropped. The earlier workaround of re-running `install.cjs` was rejected because the next `mise upgrade` undoes it.
+- New `wsl/claude/claude-troubleshooting.md` documents the `claude native binary not installed` error, how to diagnose it, and the migration commands.
+- `wsl/mise/mise-tools.md`: the Claude Code option now points to the native installer, and the gh section points to the credential helper fix.
+- `wsl/git/git-auth.md`: added a step after `gh auth setup-git` that repoints both helper entries (`github.com`, `gist.github.com`) at `~/.local/share/mise/shims/gh`. `gh auth setup-git` writes the versioned install path, which `mise upgrade` removed (2.99.0 → 2.106.1), so `git push` failed with `gh: not found` and asked for a username.
+- New `wsl/git/git-auth-troubleshooting.md` documents that error and the fix, including why the `git config --replace-all` value pattern is needed to keep the empty `helper =` line.

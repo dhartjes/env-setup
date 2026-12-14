@@ -27,15 +27,6 @@ spawnargs: [ '--version' ]
 
 Node.js v24.20.0
 
-## claude --version failure
-
-Claude has a postinstall script. Since I install node globally with mise, the path to run the claude post install script is:
-
-```
-cd ~/.local/share/mise/installs/npm-anthropic-ai-claude-code/latest
-node node_modules/@anthropic-ai/claude-code/install.cjs
-```
-
 ## wslu isn't compatible with ubuntu 26
 
 to replace it, let's simply use this script to set the BROWSER variable to an available windows browser.

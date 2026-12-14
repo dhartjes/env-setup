@@ -43,11 +43,24 @@ Configure Git to use the GitHub CLI as your credential manager for all HTTPS ope
 gh auth setup-git
 ```
 
+`gh auth setup-git` writes the full versioned path of the current gh executable, for example `.../installs/gh/2.99.0/.../bin/gh`, into `~/.config/git/config`. The next `mise upgrade` removes that version and breaks `git push`. Point both helper entries at the mise shim instead, which always runs the current gh:
+
+```bash
+for h in https://github.com https://gist.github.com; do
+    git config --global --replace-all "credential.$h.helper" "!$HOME/.local/share/mise/shims/gh auth git-credential" '^!.*gh auth git-credential$'
+done
+git config --global --get-regexp '^credential\.'
+```
+
+The last argument limits the replacement to the `!...gh auth git-credential` line, so each section keeps the empty `helper =` line that `gh auth setup-git` adds before it. That empty line clears any helper inherited from the system config, so gh is the only helper used for GitHub.
+
 Test with:
 
 ```bash
 git ls-remote https://github.com/dhartjes/env-setup.git
 ```
+
+If `git push` reports `gh: not found` or asks for a username, see [Git Authentication Troubleshooting](git-auth-troubleshooting.md).
 
 ---
 

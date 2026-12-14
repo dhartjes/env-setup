@@ -18,7 +18,7 @@ The intended order matters when following this guide on a fresh machine:
 6. **Tree-Sitter** (`wsl/tree-sitter-install.md`) — syntax tool (via mise)
 7. **Neovim** (`wsl/nvim/`) — terminal editor (via mise)
 8. **VS Code** (`windows/vscode/`) — editor with WSL integration
-9. **Claude Code** (`wsl/claude-install.md`) — AI coding assistant in VS Code + WSL
+9. **Claude Code** (`wsl/claude/claude-install.md`) — AI coding assistant in VS Code + WSL
 
 Other setups (`wsl/python/`, `windows/docker.md`, `windows/ditto/`, etc.) are independent of this sequence.
 
